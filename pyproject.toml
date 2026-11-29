@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docsage-rag-core"
+version = "0.1.0"
+description = "Modular RAG backend: grounded, source-cited question answering over PDF, Word, Excel, and text documents."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pypdf>=4.0",
+    "pdfplumber>=0.11",
+    "python-docx>=1.1",
+    "openpyxl>=3.1",
+    "langchain-text-splitters>=0.3",
+    "chromadb>=0.5",
+    "ollama>=0.4",
+    "huggingface_hub>=0.25",
+]
+
+[project.optional-dependencies]
+# Streamlit lives outside rag_core so the core stays UI-independent (constitution Principle I).
+app = ["streamlit>=1.38"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rag_core*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Eval runs need a live model, so they are opt-in: `pytest -m eval`.
+addopts = "-m 'not eval'"
+markers = [
+    "eval: model-quality evaluation against the configured ACTIVE_MODEL (opt-in, needs a running model)",
+]

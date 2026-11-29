@@ -1,0 +1,24 @@
+# Example RAGConfig for DocSage. Copy to config.toml and adjust:
+#   Copy-Item config.example.toml config.toml
+# The host application loads this file and passes the result to RAGEngine;
+# rag_core never reads ambient environment variables for these values.
+
+[models]
+# Registry keys (see rag_core/llm/registry.py). Always pin an exact tag, never "latest".
+active_model = "ollama:gemma3:4b"
+# Kept registered for at least one release cycle so a bad model change can be reverted.
+fallback_model = "ollama:llama3.1:8b"
+embedding_model = "ollama:nomic-embed-text:v1.5"
+
+[chunking]
+chunk_size = 800
+chunk_overlap = 120
+
+[retrieval]
+top_k = 4
+# Chunks scoring below this similarity are excluded from answers and citations.
+# A starting point only; tune it with the evaluation harness (pytest -m eval).
+relevance_threshold = 0.4
+
+[storage]
+persist_dir = "rag_core/data/chroma_db"

@@ -45,6 +45,7 @@ from pypdf import PdfReader
 from docx import Document
 import openpyxl
 
+
 def load_pdf(path):
     reader = PdfReader(path)
     return [
@@ -52,11 +53,13 @@ def load_pdf(path):
         for i, page in enumerate(reader.pages)
     ]
 
+
 def load_docx(path):
     doc = Document(path)
     # Word has no "pages" at the API level — chunk by paragraph group instead
     text = "\n".join(p.text for p in doc.paragraphs)
     return [{"text": text, "source": path, "page": None}]
+
 
 def load_xlsx(path):
     wb = openpyxl.load_workbook(path, data_only=True)
@@ -69,9 +72,11 @@ def load_xlsx(path):
         out.append({"text": rows, "source": path, "page": sheet.title})
     return out
 
+
 def load_txt(path):
     with open(path, encoding="utf-8") as f:
         return [{"text": f.read(), "source": path, "page": None}]
+
 
 LOADERS = {".pdf": load_pdf, ".docx": load_docx, ".xlsx": load_xlsx, ".txt": load_txt}
 ```
@@ -84,14 +89,14 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
 
+
 def chunk_documents(raw_docs):
     chunks = []
     for doc in raw_docs:
         for piece in splitter.split_text(doc["text"]):
-            chunks.append({
-                "text": piece,
-                "metadata": {"source": doc["source"], "page": doc["page"]}
-            })
+            chunks.append(
+                {"text": piece, "metadata": {"source": doc["source"], "page": doc["page"]}}
+            )
     return chunks
 ```
 
@@ -104,8 +109,10 @@ from chromadb.utils import embedding_functions
 
 client = chromadb.PersistentClient(path="data/chroma_db")
 
+
 def get_collection(embed_fn):
     return client.get_or_create_collection("docs", embedding_function=embed_fn)
+
 
 def add_chunks(collection, chunks):
     collection.add(
@@ -113,6 +120,7 @@ def add_chunks(collection, chunks):
         metadatas=[c["metadata"] for c in chunks],
         ids=[f"{c['metadata']['source']}-{i}" for i, c in enumerate(chunks)],
     )
+
 
 def search(collection, query, top_k=4):
     return collection.query(query_texts=[query], n_results=top_k)
@@ -125,6 +133,7 @@ def search(collection, query, top_k=4):
 SYSTEM_PROMPT = """Answer ONLY using the provided context.
 If the answer isn't in the context, say "I couldn't find this in the uploaded documents."
 Cite the source filename and page/sheet for every claim, like [source.pdf, p.3]."""
+
 
 def build_prompt(question, results):
     context_blocks = []
@@ -141,11 +150,15 @@ def build_prompt(question, results):
 # llm/client.py
 import ollama
 
+
 def generate(prompt, system=SYSTEM_PROMPT, model="llama3.1:8b"):
-    resp = ollama.chat(model=model, messages=[
-        {"role": "system", "content": system},
-        {"role": "user", "content": prompt},
-    ])
+    resp = ollama.chat(
+        model=model,
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+    )
     return resp["message"]["content"]
 ```
 
@@ -162,10 +175,12 @@ Each phase hands off to the next; nothing needs to be perfect before the next ph
 ```python
 # app.py
 import streamlit as st
+
 st.title("DocSage")
 
-uploaded = st.file_uploader("Upload documents", accept_multiple_files=True,
-                             type=["pdf", "docx", "xlsx", "txt"])
+uploaded = st.file_uploader(
+    "Upload documents", accept_multiple_files=True, type=["pdf", "docx", "xlsx", "txt"]
+)
 if uploaded and st.button("Index documents"):
     # save temp → load_documents() → chunk_documents() → add_chunks()
     st.success(f"Indexed {len(uploaded)} file(s)")

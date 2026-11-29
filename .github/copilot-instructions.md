@@ -22,7 +22,7 @@ tests/
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e .
+pip install -e ".[app,dev]"
 pytest tests/contract tests/integration tests/unit
 pytest -m eval
 ```

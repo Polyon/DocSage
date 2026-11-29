@@ -91,9 +91,10 @@ Goal: swapping or upgrading the LLM (or embedding model) should be a **config ch
 # llm/registry.py
 MODEL_REGISTRY = {
     "ollama:llama3.1:8b": {"provider": "ollama", "model": "llama3.1:8b"},
-    "ollama:qwen2.5:7b":  {"provider": "ollama", "model": "qwen2.5:7b"},
-    "hf:mistral-7b":      {"provider": "hf", "model": "mistralai/Mistral-7B-Instruct-v0.3"},
+    "ollama:qwen2.5:7b": {"provider": "ollama", "model": "qwen2.5:7b"},
+    "hf:mistral-7b": {"provider": "hf", "model": "mistralai/Mistral-7B-Instruct-v0.3"},
 }
+
 
 def get_client(model_key: str):
     cfg = MODEL_REGISTRY[model_key]

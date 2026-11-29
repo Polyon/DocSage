@@ -24,10 +24,10 @@ Single project with a library/host split (plan.md "Structure Decision"):
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create the `rag_core/` (with `ingestion/`, `retrieval/`, `llm/` subpackages), `apps/streamlit_app/`, and `tests/{contract,integration,unit}/` directory skeleton with `__init__.py` files, per plan.md's Project Structure
-- [ ] T002 Initialize `pyproject.toml` at the repo root: Python 3.11, pip-installable internal package metadata, and primary dependencies (`pypdf`, `pdfplumber`, `python-docx`, `openpyxl`, `langchain-text-splitters`, `chromadb`, `ollama`, `huggingface_hub`, `pytest`) per plan.md's Technical Context and research.md §1
-- [ ] T003 [P] Configure linting/formatting (ruff) and pytest settings (including an `eval` marker) in `pyproject.toml`
-- [ ] T004 [P] Create `config.example.toml` with default `RAGConfig` values (chunk size, relevance threshold, persist dir, `ACTIVE_MODEL=ollama:gemma3:4b`, `FALLBACK_MODEL=ollama:llama3.1:8b`, embedding `ollama:nomic-embed-text`) per quickstart.md and research.md §8
+- [X] T001 Create the `rag_core/` (with `ingestion/`, `retrieval/`, `llm/` subpackages), `apps/streamlit_app/`, and `tests/{contract,integration,unit}/` directory skeleton with `__init__.py` files, per plan.md's Project Structure
+- [X] T002 Initialize `pyproject.toml` at the repo root: Python 3.11, pip-installable internal package metadata, and primary dependencies (`pypdf`, `pdfplumber`, `python-docx`, `openpyxl`, `langchain-text-splitters`, `chromadb`, `ollama`, `huggingface_hub`, `pytest`) per plan.md's Technical Context and research.md §1
+- [X] T003 [P] Configure linting/formatting (ruff) and pytest settings (including an `eval` marker) in `pyproject.toml`
+- [X] T004 [P] Create `config.example.toml` with default `RAGConfig` values (chunk size, relevance threshold, persist dir, `ACTIVE_MODEL=ollama:gemma3:4b`, `FALLBACK_MODEL=ollama:llama3.1:8b`, embedding `ollama:nomic-embed-text:v1.5`) per quickstart.md and research.md §8
 
 ---
 
@@ -37,15 +37,15 @@ Single project with a library/host split (plan.md "Structure Decision"):
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Implement the `RAGConfig` loader in `rag_core/config.py` (model keys, chunk size, relevance floor, persist dir; loaded from a file the caller supplies — no ambient environment-variable reads) per contracts/rag_engine_contract.md's constructor preconditions
-- [ ] T006 [P] Implement core entity models (`Document`, `Chunk`, `Session`, `Query & Answer`, `Model Configuration`, including the `Document` status state machine) in `rag_core/models.py` per data-model.md
-- [ ] T007 Implement the session registry in `rag_core/sessions.py` (create/get/reset per `session_id`, `indexing_in_progress` flag, per-session Chroma collection naming) per data-model.md's Session entity and constitution Principle IV (depends on T006)
-- [ ] T008 [P] Implement structured logging configuration (shared module emitting JSON-formatted ingestion/query/failure records) in `rag_core/logging_config.py` per research.md §6 and FR-015
-- [ ] T009 Implement `MODEL_REGISTRY` with `ACTIVE_MODEL`/`FALLBACK_MODEL` roles in `rag_core/llm/registry.py`, seeded with the research.md §8 entries (`ollama:gemma3:4b`, `ollama:gpt-oss:20b`, `ollama:llama3.1:8b`, `hf:meta-llama/Meta-Llama-3-8B-Instruct`, `ollama:nomic-embed-text`, `ollama:bge-m3`), all pinned to exact tags — never `latest` (depends on T005)
-- [ ] T010 [P] Unit tests for registry lookup and pinned-version validation in `tests/unit/test_registry.py` (depends on T009)
-- [ ] T011 Implement the Chroma vector-store adapter in `rag_core/retrieval/vectorstore.py`: `get_or_create` per-session collection, `add()`, `search()` returning relevance scores (depends on T005, T007)
-- [ ] T012 Scaffold the `RAGEngine` class in `rag_core/__init__.py`, wiring `RAGConfig`, the session registry, the vector-store adapter, and the model registry, with `ingest()`/`query()`/`reset()` method signatures matching contracts/rag_engine_contract.md (depends on T005, T007, T009, T011)
-- [ ] T013 Contract test for `RAGEngine` construction in `tests/contract/test_rag_engine_contract.py::test_construction_isolates_sessions`, asserting no state from one `session_id` is reachable through another instance (depends on T012)
+- [X] T005 Implement the `RAGConfig` loader in `rag_core/config.py` (model keys, chunk size, relevance floor, persist dir; loaded from a file the caller supplies — no ambient environment-variable reads) per contracts/rag_engine_contract.md's constructor preconditions
+- [X] T006 [P] Implement core entity models (`Document`, `Chunk`, `Session`, `Query & Answer`, `Model Configuration`, including the `Document` status state machine) in `rag_core/models.py` per data-model.md
+- [X] T007 Implement the session registry in `rag_core/sessions.py` (create/get/reset per `session_id`, `indexing_in_progress` flag, per-session Chroma collection naming) per data-model.md's Session entity and constitution Principle IV (depends on T006)
+- [X] T008 [P] Implement structured logging configuration (shared module emitting JSON-formatted ingestion/query/failure records) in `rag_core/logging_config.py` per research.md §6 and FR-015
+- [X] T009 Implement `MODEL_REGISTRY` with `ACTIVE_MODEL`/`FALLBACK_MODEL` roles in `rag_core/llm/registry.py`, seeded with the research.md §8 entries (`ollama:gemma3:4b`, `ollama:gpt-oss:20b`, `ollama:llama3.1:8b`, `hf:meta-llama/Meta-Llama-3-8B-Instruct`, `ollama:nomic-embed-text:v1.5`, `ollama:bge-m3:567m`), all pinned to exact tags — never `latest` (depends on T005)
+- [X] T010 [P] Unit tests for registry lookup and pinned-version validation in `tests/unit/test_registry.py` (depends on T009)
+- [X] T011 Implement the Chroma vector-store adapter in `rag_core/retrieval/vectorstore.py`: `get_or_create` per-session collection, `add()`, `search()` returning relevance scores (depends on T005, T007)
+- [X] T012 Scaffold the `RAGEngine` class in `rag_core/__init__.py`, wiring `RAGConfig`, the session registry, the vector-store adapter, and the model registry, with `ingest()`/`query()`/`reset()` method signatures matching contracts/rag_engine_contract.md (depends on T005, T007, T009, T011)
+- [X] T013 Contract test for `RAGEngine` construction in `tests/contract/test_rag_engine_contract.py::test_construction_isolates_sessions`, asserting no state from one `session_id` is reachable through another instance (depends on T012)
 
 **Checkpoint**: Foundation ready — user story implementation can now begin.
 

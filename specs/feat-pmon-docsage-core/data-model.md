@@ -43,6 +43,7 @@ A retrievable unit of text derived from a `Document`.
 | `chunk_id` | string | Deterministic hash of `document_id` + chunk content + offset (FR-004) |
 | `document_id` | string | Parent document reference |
 | `session_id` | string | Denormalized for query-time isolation filtering (Principle IV) |
+| `file_name` | string | Denormalized from the parent `Document` so a search hit can be cited without a second lookup (FR-010) |
 | `text` | string | Chunk content |
 | `location` | object `{page?: int, sheet?: string, section?: string}` | At least one populated per format (FR-002) |
 | `embedding` | vector\<float\> | Produced by the active embedding model |

@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# DocSage local config and persisted vector store
+/config.toml
+rag_core/data/chroma_db/

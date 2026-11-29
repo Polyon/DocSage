@@ -23,17 +23,18 @@ python -m venv .venv
 ## 3. Install the project in editable mode
 
 ```powershell
-pip install -e .
+pip install -e ".[app,dev]"
 ```
 
-This installs `rag_core` and the `apps/streamlit_app` dependencies declared in
-`pyproject.toml` (see research.md §1).
+This installs `rag_core`, plus the optional `app` extra (Streamlit, kept out of
+the core dependencies per Principle I) and the `dev` extra (pytest, ruff), all
+declared in `pyproject.toml` (see research.md §1).
 
 ## 4. Pull the default models
 
 ```powershell
 ollama pull gemma3:4b
-ollama pull nomic-embed-text
+ollama pull nomic-embed-text:v1.5
 ```
 
 Optional higher-capability tier and rollback fallback, matching the model

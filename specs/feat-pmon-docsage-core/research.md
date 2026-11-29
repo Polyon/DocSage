@@ -144,10 +144,11 @@ reusing the Build Plan's original (now dated) `llama3.1:8b` suggestion.
     `gemma3:4b` without jumping to a 27B+ model.
   - Registered as an alternate `MODEL_REGISTRY` entry (Principle V), not the
     default, so operators can opt in via configuration only.
-- **Decision — default embedding model**: `nomic-embed-text` (pinned),
+- **Decision — default embedding model**: `nomic-embed-text:v1.5` (pinned;
+  same digest as `latest`, so pinning changes nothing but drift safety),
   unchanged from the Build Plan. It remains the most-pulled embedding model in
-  Ollama's library by a wide margin, with a large context window well-suited
-  to the loaders' page/sheet-sized text units.
+  Ollama's library by a wide margin. Its 2K-token context window comfortably
+  fits the 800-character chunks used by the chunker.
   - `bge-m3` is recorded as an alternate registry entry for its
     multi-granularity retrieval strengths, should recall quality on long
     documents need tuning later.
